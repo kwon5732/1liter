@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="급여명세서">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>일용직 급여명세서</title>
+<style>
+:root{
+  --bg:#000;--bg2:#1c1c1e;--bg3:#2c2c2e;--bg4:#3a3a3c;
+  --t1:#fff;--t2:#aeaeb2;--t3:#636366;
+  --bd:rgba(255,255,255,0.10);--bd2:rgba(255,255,255,0.18);
+  --blue:#0a84ff;--green:#30d158;--orange:#ff9f0a;--red:#ff453a;
+  --r:10px;--rl:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{background:#000;}
+body{min-height:100vh;background:var(--bg);color:var(--t1);font-family:-apple-system,'SF Pro Text','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+#app{max-width:480px;margin:0 auto;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));}
+input,select{
+  width:100%;padding:13px 14px;background:var(--bg3);
+  border:0.5px solid var(--bd2);border-radius:var(--r);
+  color:var(--t1);font-size:16px;font-family:inherit;
+  -webkit-appearance:none;appearance:none;
+}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23636366' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:36px;
+}
+input:focus,select:focus{outline:none;border-color:var(--blue);}
+input[type=number]::-webkit-inner-spin-button{opacity:.35;}
+.field{margin-bottom:14px;}
+.lbl{font-size:13px;color:var(--t2);margin-bottom:6px;display:block;font-weight:500;}
+.sec{font-size:11.5px;font-weight:600;color:var(--t3);letter-spacing:.07em;text-transform:uppercase;margin:22px 0 12px;padding-bottom:8px;border-bottom:0.5px solid var(--bd);}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.btn{width:100%;padding:16px;background:var(--t1);color:#000;border:none;border-radius:var(--r);font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:-.02em;}
+.btn:disabled{opacity:.25;cursor:default;}
+.btn:active:not(:disabled){opacity:.8;}
+.btn-s{width:100%;padding:14px;background:var(--bg3);color:var(--t1);border:0.5px solid var(--bd2);border-radius:var(--r);font-size:15px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-s:active{opacity:.7;}
+.btn-ghost{background:none;border:none;cursor:pointer;color:var(--t2);font-family:inherit;display:flex;align-items:center;gap:6px;font-size:15px;padding:0;}
+.nav{display:flex;background:rgba(0,0,0,.88);border-bottom:0.5px solid var(--bd);position:sticky;top:0;z-index:100;padding-top:env(safe-area-inset-top,0px);}
+.ntab{flex:1;padding:11px 4px 9px;text-align:center;font-size:11.5px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--t3);font-family:inherit;border-bottom:2.5px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.ntab.on{color:var(--blue);border-bottom-color:var(--blue);}
+.ntab svg{transition:opacity .15s;}
+.ntab:not(.on) svg{opacity:.45;}
+.toggle{position:relative;width:51px;height:31px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.ts{position:absolute;inset:0;background:var(--bg4);border-radius:16px;cursor:pointer;transition:.22s;}
+.ts:before{content:'';position:absolute;width:27px;height:27px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.22s;box-shadow:0 2px 5px rgba(0,0,0,.4);}
+.toggle input:checked+.ts{background:var(--green);}
+.toggle input:checked+.ts:before{transform:translateX(20px);}
+.mini{background:var(--bg3);border-radius:var(--r);padding:13px 14px;}
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.bw{background:rgba(255,159,10,.15);color:var(--orange);}
+.stat-c{background:var(--bg3);border-radius:var(--r);padding:13px 14px;}
+.del-z{background:rgba(255,69,58,.1);border-radius:var(--r);padding:14px;margin-top:10px;border:0.5px solid rgba(255,69,58,.25);}
+.mono{font-family:'SF Mono',SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;}
+.emp-row{display:flex;align-items:center;padding:14px 16px;border-bottom:0.5px solid var(--bd);}
+.emp-av{width:42px;height:42px;border-radius:50%;background:rgba(10,132,255,.18);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:var(--blue);flex-shrink:0;}
+.rec-row{display:flex;align-items:flex-start;padding:14px 16px;border-bottom:0.5px solid var(--bd);cursor:pointer;}
+.rec-row:active{background:var(--bg2);}
+.share-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px;}
+.share-btn{padding:14px 8px;background:var(--bg3);color:var(--t1);border:0.5px solid var(--bd2);border-radius:var(--r);font-size:14px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:500;}
+.share-btn:active{opacity:.7;}
+.share-btn span.ic{font-size:22px;line-height:1;}
+.page{padding:16px;}
+@media print{
+  .no-print{display:none!important;}
+  body{background:#fff!important;}
+  #app{max-width:100%;}
+  #slip-doc{box-shadow:none!important;}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ── ICONS ─────────────────────────────────── */
+const I={
+  back:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  plus:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  cog:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  right:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  trash:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+  warn:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.29 3.86-8.58 14.88A2 2 0 0 0 3.43 22h17.14a2 2 0 0 0 1.72-3.26L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  check:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  dl:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  filter:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>',
+  rec:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+  users:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  doc:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+};
+
+/* ── STATE & STORAGE ────────────────────────── */
+const EK='ps-emps-v2', RK='ps-recs-v2';
+const fw=n=>Math.round(n).toLocaleString('ko-KR');
+const PAD=n=>String(n).padStart(2,'0');
+const T=new Date();
+let EID=1, RID=1;
+
+function lg(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function ls(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+let S={
+  screen:'input',employees:[],records:[],
+  year:T.getFullYear(),month:T.getMonth()+1,
+  selEmpId:'',empName:'',birthDate:'',hireDate:'',
+  payDay:'5',workHours:'',workMins:'',hourlyRate:'10320',minWage:false,
+  companyName:'카페일리터 동백점',
+  companyAddr:'경기도 용인시 기흥구 평촌2로1번길 3',
+  ceoName:'변 소 연',
+  issueYear:T.getFullYear(),issueMonth:T.getMonth()+1,issueDay:T.getDate(),
+  ef:{id:null,name:'',birthDate:'',phone:'',hireDate:''},
+  editId:null,confirmDel:false,
+  fEmp:'',fYear:String(T.getFullYear()),fMonth:'',
+  viewRec:null,savedMsg:false,
+};
+
+function initData(){
+  S.employees = lg(EK)||[];
+  S.records   = lg(RK)||[];
+  if(S.employees.length) EID=Math.max(...S.employees.map(e=>e.id))+1;
+  if(S.records.length)   RID=Math.max(...S.records.map(r=>r.id))+1;
+  render();
+}
+function saveEmps(){ls(EK,S.employees);}
+function saveRecs(){ls(RK,S.records);}
+
+/* ── CALC ───────────────────────────────────── */
+function calc(){
+  const h=parseInt(S.workHours)||0;
+  const m=parseInt(S.workMins)||0;
+  const rate=parseInt(S.hourlyRate)||0;
+  const base=Math.round((h+m/60)*rate);
+  const tax=Math.floor(base*0.03/10)*10;
+  const local=Math.floor(tax*0.1/10)*10;
+  const mwd=S.minWage?Math.floor(base*0.1/10)*10:0;
+  const wl=m>0?`${h}시간 ${PAD(m)}분`:`${h}시간`;
+  return{base,tax,local,mwd,totalDed:tax+local+mwd,net:base-tax-local-mwd,wl,rate};
+}
+function calcR(r){
+  const m=parseInt(r.workMins)||0;
+  return{
+    base:r.basePay,tax:r.incomeTax,local:r.localTax,mwd:r.minWageDed||0,
+    totalDed:r.totalDed,net:r.netPay,
+    wl:m>0?`${r.workHours}시간 ${PAD(m)}분`:`${r.workHours}시간`,
+    rate:parseInt(r.hourlyRate)||0
+  };
+}
+
+function autoSave(){
+  const c=calc(),now=new Date().toISOString();
+  const rec={
+    year:+S.year,month:+S.month,
+    empName:S.empName,birthDate:S.birthDate,hireDate:S.hireDate,payDay:S.payDay,
+    workHours:S.workHours,workMins:S.workMins,hourlyRate:S.hourlyRate,minWage:S.minWage,
+    basePay:c.base,incomeTax:c.tax,localTax:c.local,minWageDed:c.mwd,
+    totalDed:c.totalDed,netPay:c.net,
+    companyName:S.companyName,companyAddr:S.companyAddr,ceoName:S.ceoName,
+    issueYear:+S.issueYear,issueMonth:+S.issueMonth,issueDay:+S.issueDay,
+  };
+  const idx=S.records.findIndex(r=>r.empName===rec.empName&&r.year===rec.year&&r.month===rec.month);
+  if(idx>=0){S.records[idx]={...S.records[idx],...rec,updatedAt:now};}
+  else{S.records.unshift({...rec,id:RID++,savedAt:now});}
+  saveRecs();S.savedMsg=true;
+}
+
+/* ── PAYSLIP HTML (인쇄용 문서) ──────────────── */
+function slipHTML(d,c,mw){
+  const td=(s,x)=>`<td style="border:1px solid #333;padding:5px 7px;${x||''}">${s}</td>`;
+  return`<div id="slip-doc" style="background:#fff;color:#111;padding:20px 15px;font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;font-size:12px;line-height:1.65;border-radius:6px;">
+<h2 style="text-align:center;font-size:17px;font-weight:bold;margin-bottom:11px;color:#000;">${d.year}년 ${d.month}월분 급여명세서</h2>
+<table style="width:100%;border-collapse:collapse;border:1px solid #333;">
+<tr>${td('사 원 명 : '+d.empName,'width:50%;')}${td('생 년 월 일 : '+d.birthDate)}</tr>
+<tr>${td('입 사 일 : '+d.hireDate)}${td('급여지급일 : 매달 '+d.payDay+'일')}</tr>
+</table>
+<table style="width:100%;border-collapse:collapse;border:1px solid #333;border-top:none;table-layout:fixed;">
+<thead><tr style="background:#efefef;">
+<th colspan="2" style="border:1px solid #333;padding:5px 4px;text-align:center;font-weight:bold;width:50%;">지 급 내 역</th>
+<th style="border:1px solid #333;padding:5px 4px;text-align:center;font-weight:bold;width:28%;">공 제 내 역</th>
+<th style="border:1px solid #333;padding:5px 4px;text-align:center;font-weight:bold;width:22%;">공 제 액</th>
+</tr></thead>
+<tbody>
+<tr>${td('기본급','text-align:center;')}${td(fw(c.base),'text-align:right;')}${td('소득세','text-align:center;')}${td(fw(c.tax),'text-align:right;')}</tr>
+<tr>${td('')}${td('')}${td('지방소득세','text-align:center;')}${td(fw(c.local),'text-align:right;')}</tr>
+${mw?`<tr>${td('')}${td('')}${td('최저임금감액','text-align:center;')}${td(fw(c.mwd),'text-align:right;')}</tr>`:`<tr>${td('&nbsp;')}${td('')}${td('&nbsp;')}${td('')}</tr>`}
+<tr>${td('')}${td('')}${td('<strong>공 제 액 계</strong>','text-align:center;font-weight:bold;')}${td('<strong>'+fw(c.totalDed)+'</strong>','text-align:right;font-weight:bold;')}</tr>
+<tr style="background:#efefef;font-weight:bold;">${td('<strong>지급액계</strong>','text-align:center;')}${td(fw(c.base),'text-align:right;')}${td('<strong>차인지급액</strong>','text-align:center;')}${td(fw(c.net),'text-align:right;')}</tr>
+</tbody></table>
+<p style="font-size:11px;margin-top:8px;color:#444;line-height:1.6;">* 계산방법 : ${c.wl}(근로시간)×${fw(c.rate)}(시급)=${fw(c.base)}${mw?'<br>* 최저임금감액 적용 90%만 지급':''}</p>
+<p style="text-align:center;margin:16px 0 12px;font-size:14px;font-weight:bold;color:#000;">${d.issueYear}년 ${PAD(d.issueMonth)}월 ${PAD(d.issueDay)}일</p>
+<div style="text-align:right;font-size:12px;line-height:2;color:#111;">
+<p style="margin:0;white-space:nowrap;overflow:hidden;font-size:11.5px;">${d.companyAddr}</p>
+<p style="margin:0;font-weight:bold;font-size:13.5px;">${d.companyName}</p>
+<p style="margin:0;">대 표 이 사&nbsp;&nbsp;<strong>${d.ceoName}</strong>&nbsp;(인)</p>
+</div></div>`;
+}
+
+/* ── 텍스트 명세서 (공유용) ──────────────────── */
+function textSlip(d,c,mw){
+  return`━━━━━━━━━━━━━━━━━━━━━━
+${d.year}년 ${d.month}월분 급여명세서
+━━━━━━━━━━━━━━━━━━━━━━
+사원명 : ${d.empName}
+생년월일 : ${d.birthDate}
+입사일 : ${d.hireDate}
+급여지급일 : 매달 ${d.payDay}일
+
+[지급내역]
+기본급 : ${fw(c.base)}원
+
+[공제내역]
+소득세(3%) : ${fw(c.tax)}원
+지방소득세(0.3%) : ${fw(c.local)}원${mw?'\n최저임금감액(10%) : '+fw(c.mwd)+'원':''}
+─────────────────────
+공제액계 : ${fw(c.totalDed)}원
+
+지급액계 : ${fw(c.base)}원
+★ 차인지급액 : ${fw(c.net)}원
+
+계산 : ${c.wl} × ${fw(c.rate)}원(시급) = ${fw(c.base)}원${mw?'\n※ 최저임금감액 적용 90%만 지급':''}
+
+발행일 : ${d.issueYear}.${PAD(d.issueMonth)}.${PAD(d.issueDay)}
+━━━━━━━━━━━━━━━━━━━━━━
+${d.companyAddr}
+${d.companyName}
+대표이사 ${d.ceoName} (인)`;
+}
+
+/* ── CSV 내보내기 ────────────────────────────── */
+function exportCSV(recs){
+  const hdr=['이름','생년월일','입사일','연도','월','근무(h)','근무(분)','시급','기본급','소득세','지방소득세','최저임금감액','공제합계','차인지급액','최저임금감액여부','저장일'];
+  const rows=recs.map(r=>[r.empName,r.birthDate||'',r.hireDate||'',r.year,r.month,r.workHours,r.workMins||0,r.hourlyRate,r.basePay,r.incomeTax,r.localTax,r.minWageDed||0,r.totalDed,r.netPay,r.minWage?'Y':'N',(r.savedAt||r.updatedAt||'').slice(0,10)].map(v=>`"${v}"`).join(','));
+  const csv=[hdr.map(h=>`"${h}"`).join(','),...rows].join('\r\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`급여명세서_${T.getFullYear()}${PAD(T.getMonth()+1)}${PAD(T.getDate())}.csv`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+/* ── 공유 기능 ──────────────────────────────── */
+async function doShare(d,c,mw){
+  const title=`${d.year}년 ${d.month}월분 급여명세서 - ${d.empName}`;
+  const text=textSlip(d,c,mw);
+  if(navigator.share){
+    try{
+      // 파일(HTML) 공유 시도
+      const htmlFull=`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>body{margin:16px;font-family:'Malgun Gothic',sans-serif;background:#fff;}</style></head><body>${slipHTML(d,c,mw).replace(' id="slip-doc"','')}</body></html>`;
+      const file=new File([htmlFull],`급여명세서_${d.empName}_${d.year}년${d.month}월.html`,{type:'text/html'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({title,files:[file]});
+      }else{
+        await navigator.share({title,text});
+      }
+    }catch(e){if(e.name!=='AbortError')alert('공유 중 오류가 발생했습니다.');}
+  }else{
+    // 데스크탑 대체: 클립보드 복사
+    try{
+      await navigator.clipboard.writeText(text);
+      showToast('텍스트가 클립보드에 복사되었습니다');
+    }catch(e){alert(text);}
+  }
+}
+
+function doEmail(d,c,mw){
+  const subject=encodeURIComponent(`${d.year}년 ${d.month}월분 급여명세서 - ${d.empName}`);
+  const body=encodeURIComponent(textSlip(d,c,mw));
+  window.location.href=`mailto:?subject=${subject}&body=${body}`;
+}
+
+async function doCopy(d,c,mw){
+  try{
+    await navigator.clipboard.writeText(textSlip(d,c,mw));
+    showToast('클립보드에 복사되었습니다');
+  }catch(e){alert('복사 실패: 텍스트를 수동으로 복사해주세요');}
+}
+
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:rgba(50,50,50,.95);color:#fff;padding:12px 20px;border-radius:20px;font-size:14px;z-index:999;pointer-events:none;transition:opacity .3s;white-space:nowrap;';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._tid);t._tid=setTimeout(()=>{t.style.opacity='0';},2200);
+}
+
+/* ── NAV ─────────────────────────────────────── */
+const $=id=>document.getElementById(id);
+function nav(active){
+  return`<div class="nav no-print">${[['input',I.doc,'작성'],['records',I.rec,'급여내역'],['employees',I.users,'직원관리']].map(([sc,ic,lb])=>
+`<button class="ntab ${active===sc?'on':''}" data-sc="${sc}">${ic}<span>${lb}</span></button>`).join('')}</div>`;
+}
+function setNav(){
+  document.querySelectorAll('.ntab[data-sc]').forEach(b=>{b.onclick=()=>{S.screen=b.dataset.sc;render();};});
+}
+
+function render(){
+  const app=$('app');if(!app)return;
+  ({input:rInput,preview:rPreview,employees:rEmps,empForm:rEF,records:rRecs,recordView:rRV}[S.screen]||rInput)(app);
+}
+
+/* ── INPUT ──────────────────────────────────── */
+function rInput(app){
+  const c=calc();
+  const canP=S.empName.trim()&&S.workHours;
+  const showC=S.workHours&&S.hourlyRate;
+  const eOpts=S.employees.length
+    ?`<option value="">— 직접 입력 —</option>`+S.employees.map(e=>`<option value="${e.id}"${S.selEmpId==e.id?' selected':''}>${e.name}</option>`).join('')
+    :`<option value="">등록된 직원이 없습니다</option>`;
+
+  app.innerHTML=`${nav('input')}<div class="page">
+<div class="sec" style="margin-top:6px;">지급 기간</div>
+<div class="row2">
+<div class="field"><label class="lbl">연도</label><input type="number" id="fy" value="${S.year}" min="2020" max="2099"></div>
+<div class="field"><label class="lbl">월</label><select id="fmo">${Array.from({length:12},(_,i)=>`<option value="${i+1}"${S.month==i+1?' selected':''}>${i+1}월</option>`).join('')}</select></div>
+</div>
+<div class="sec">소속직원 선택</div>
+<div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:14px;">
+<div style="flex:1;"><label class="lbl">직원 목록에서 선택</label><select id="fse">${eOpts}</select></div>
+<button id="bge" style="height:47px;min-width:47px;background:var(--bg3);border:0.5px solid var(--bd2);border-radius:var(--r);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;">${I.cog}</button>
+</div>
+<div class="sec">근로자 정보</div>
+<div class="field"><label class="lbl">사원명</label><input type="text" id="fen" value="${S.empName}" placeholder="홍 길 동" autocomplete="name"></div>
+<div class="row2">
+<div class="field"><label class="lbl">생년월일</label><input type="text" id="fbd" value="${S.birthDate}" placeholder="870226-2"></div>
+<div class="field"><label class="lbl">입사일</label><input type="text" id="fhd" value="${S.hireDate}" placeholder="2026.03.09"></div>
+</div>
+<div class="field"><label class="lbl">급여 지급일 (일)</label><input type="number" id="fpd" value="${S.payDay}" min="1" max="31" style="width:90px;"></div>
+<div class="sec">근무 및 급여</div>
+<div class="field"><label class="lbl">시급 (원)</label><input type="number" id="fr" value="${S.hourlyRate}" placeholder="10320"></div>
+<div class="row2">
+<div class="field"><label class="lbl">월 근무시간</label><input type="number" id="fh" value="${S.workHours}" placeholder="0" min="0"></div>
+<div class="field"><label class="lbl">분 (0~59 수기입력)</label><input type="number" id="fm" value="${S.workMins}" placeholder="0" min="0" max="59"></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:15px 16px;background:var(--bg3);border-radius:var(--r);border:0.5px solid ${S.minWage?'rgba(255,159,10,.4)':'var(--bd)'};margin-bottom:${showC?'16px':'0'};transition:.2s;">
+<div><p style="font-size:15px;font-weight:500;">최저임금 감액 적용</p><p style="font-size:12.5px;color:${S.minWage?'var(--orange)':'var(--t2)'};">${S.minWage?'⚠ 기본급의 10% 추가 공제':'90%만 지급 (10% 공제)'}</p></div>
+<label class="toggle"><input type="checkbox" id="fmw" ${S.minWage?'checked':''}><span class="ts"></span></label>
+</div>
+${showC?`<div id="calc-box" style="background:var(--bg2);border-radius:var(--rl);padding:15px;border:0.5px solid var(--bd);margin-bottom:18px;">
+<p style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:12px;font-weight:600;">계산 미리보기</p>
+<div class="row2" style="gap:8px;margin-bottom:8px;">
+<div class="mini"><p style="font-size:11.5px;color:var(--t2);margin-bottom:4px;">기본급</p><p class="mono" style="font-size:17px;font-weight:600;">${fw(c.base)}원</p></div>
+<div class="mini"><p style="font-size:11.5px;color:var(--t2);margin-bottom:4px;">소득세 (3%)</p><p class="mono" style="font-size:17px;font-weight:600;">${fw(c.tax)}원</p></div>
+</div>
+<div class="row2" style="gap:8px;${S.minWage?'margin-bottom:8px;':''}">
+<div class="mini"><p style="font-size:11.5px;color:var(--t2);margin-bottom:4px;">지방소득세 (0.3%)</p><p class="mono" style="font-size:17px;font-weight:600;">${fw(c.local)}원</p></div>
+<div class="mini" style="border:0.5px solid rgba(48,209,88,.3);"><p style="font-size:11.5px;color:var(--green);margin-bottom:4px;">차인지급액</p><p class="mono" style="font-size:17px;font-weight:600;color:var(--green);">${fw(c.net)}원</p></div>
+</div>
+${S.minWage?`<div class="row2" style="gap:8px;"><div class="mini" style="border:0.5px solid rgba(255,159,10,.3);"><p style="font-size:11.5px;color:var(--orange);margin-bottom:4px;">최저임금감액 (10%)</p><p class="mono" style="font-size:17px;font-weight:600;color:var(--orange);">${fw(c.mwd)}원</p></div><div></div></div>`:''}
+</div>`:''}
+<div class="sec">사업장 정보</div>
+<div class="field"><label class="lbl">사업장명</label><input type="text" id="fcn" value="${S.companyName}"></div>
+<div class="field"><label class="lbl">사업장 주소</label><input type="text" id="fca" value="${S.companyAddr}"></div>
+<div class="field"><label class="lbl">대표이사명</label><input type="text" id="fceo" value="${S.ceoName}"></div>
+<div class="sec">발행일</div>
+<div class="row3">
+<div class="field"><label class="lbl">연도</label><input type="number" id="fiy" value="${S.issueYear}"></div>
+<div class="field"><label class="lbl">월</label><input type="number" id="fim" value="${S.issueMonth}" min="1" max="12"></div>
+<div class="field"><label class="lbl">일</label><input type="number" id="fid" value="${S.issueDay}" min="1" max="31"></div>
+</div>
+<button class="btn" id="bpv" ${!canP?'disabled':''} style="margin-top:8px;">명세서 생성 및 저장 →</button>
+${!canP?`<p style="font-size:12px;color:var(--t3);text-align:center;margin-top:10px;">사원명과 근무시간을 입력하면 생성됩니다</p>`:''}
+</div>`;
+
+  setNav();
+
+  // 텍스트 입력 (re-render 없이 state만 업데이트)
+  [['fen','empName'],['fbd','birthDate'],['fhd','hireDate'],['fcn','companyName'],['fca','companyAddr'],['fceo','ceoName']].forEach(([id,k])=>{
+    const el=$(id);if(el)el.addEventListener('input',e=>{S[k]=e.target.value;});
+  });
+  // 숫자·선택 입력 (계산 미리보기 업데이트)
+  [['fy','year'],['fmo','month'],['fpd','payDay'],['fh','workHours'],['fm','workMins'],['fr','hourlyRate'],['fiy','issueYear'],['fim','issueMonth'],['fid','issueDay']].forEach(([id,k])=>{
+    const el=$(id);if(el)el.addEventListener('input',e=>{S[k]=e.target.value;render();});
+  });
+
+  const mw=$('fmw');if(mw)mw.onchange=e=>{S.minWage=e.target.checked;render();};
+  const se=$('fse');if(se)se.onchange=e=>{
+    S.selEmpId=e.target.value;
+    if(S.selEmpId){const emp=S.employees.find(x=>x.id==S.selEmpId);if(emp){S.empName=emp.name;S.birthDate=emp.birthDate;S.hireDate=emp.hireDate;}}
+    render();
+  };
+  $('bge').onclick=()=>{S.screen='employees';render();};
+  const bp=$('bpv');
+  if(bp&&!bp.disabled)bp.onclick=()=>{
+    // 텍스트 입력 최신값 동기화
+    ['fen','fbd','fhd','fcn','fca','fceo'].forEach(id=>{
+      const el=$(id);if(el){const map={fen:'empName',fbd:'birthDate',fhd:'hireDate',fcn:'companyName',fca:'companyAddr',fceo:'ceoName'};S[map[id]]=el.value;}
+    });
+    S.savedMsg=false;autoSave();S.screen='preview';render();
+  };
+}
+
+/* ── PREVIEW ────────────────────────────────── */
+function rPreview(app){
+  const c=calc();
+  const d={year:+S.year,month:+S.month,empName:S.empName,birthDate:S.birthDate,hireDate:S.hireDate,payDay:S.payDay,companyName:S.companyName,companyAddr:S.companyAddr,ceoName:S.ceoName,issueYear:+S.issueYear,issueMonth:+S.issueMonth,issueDay:+S.issueDay};
+  app.innerHTML=`<div class="page">
+<div class="no-print" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+<button class="btn-ghost" id="pvb">${I.back} 수정하기</button>
+${S.savedMsg?`<span style="font-size:13px;color:var(--green);display:flex;align-items:center;gap:5px;">${I.check.replace('currentColor','var(--green)')} 저장 완료</span>`:''}
+</div>
+${slipHTML(d,c,S.minWage)}
+<div class="no-print" style="margin-top:18px;">
+<p style="font-size:12px;color:var(--t3);text-align:center;margin-bottom:10px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;">명세서 전송</p>
+<div class="share-grid">
+<button class="share-btn" id="bs-share"><span class="ic">📤</span>공유하기</button>
+<button class="share-btn" id="bs-email"><span class="ic">✉️</span>이메일</button>
+<button class="share-btn" id="bs-print"><span class="ic">🖨️</span>인쇄 · PDF</button>
+<button class="share-btn" id="bs-copy"><span class="ic">📋</span>텍스트 복사</button>
+</div>
+</div>
+<div class="no-print" style="margin-top:14px;display:flex;flex-direction:column;gap:9px;">
+<button class="btn-s" id="pvn">${I.plus} 새 명세서 작성</button>
+<button class="btn-s" id="pvr">${I.rec} 급여 내역 보기</button>
+</div></div>`;
+
+  $('pvb').onclick=()=>{S.screen='input';render();};
+  $('pvn').onclick=()=>{S.empName='';S.birthDate='';S.hireDate='';S.workHours='';S.workMins='';S.selEmpId='';S.minWage=false;S.savedMsg=false;S.screen='input';render();};
+  $('pvr').onclick=()=>{S.screen='records';render();};
+  $('bs-share').onclick=()=>doShare(d,c,S.minWage);
+  $('bs-email').onclick=()=>doEmail(d,c,S.minWage);
+  $('bs-print').onclick=()=>window.print();
+  $('bs-copy').onclick=()=>doCopy(d,c,S.minWage);
+}
+
+/* ── RECORDS ────────────────────────────────── */
+function rRecs(app){
+  const names=[...new Set(S.records.map(r=>r.empName))].sort();
+  const years=[...new Set(S.records.map(r=>r.year))].sort((a,b)=>b-a);
+  const fil=S.records.filter(r=>{
+    if(S.fEmp&&r.empName!==S.fEmp)return false;
+    if(S.fYear&&r.year!==+S.fYear)return false;
+    if(S.fMonth&&r.month!==+S.fMonth)return false;
+    return true;
+  });
+  const tNet=fil.reduce((s,r)=>s+r.netPay,0);
+  const tBase=fil.reduce((s,r)=>s+r.basePay,0);
+  const isFil=S.fEmp||S.fYear||S.fMonth;
+  const eOpts=`<option value="">전체 직원</option>`+names.map(n=>`<option value="${n}"${S.fEmp===n?' selected':''}>${n}</option>`).join('');
+  const yOpts=`<option value="">전체</option>`+years.map(y=>`<option value="${y}"${S.fYear==y?' selected':''}>${y}</option>`).join('');
+  const mOpts=`<option value="">전체</option>`+Array.from({length:12},(_,i)=>`<option value="${i+1}"${S.fMonth==i+1?' selected':''}>${i+1}월</option>`).join('');
+  const noData=ic=>`<div style="padding:55px 16px;text-align:center;">${ic}<p style="margin-top:16px;font-size:15px;color:var(--t2);">${S.records.length?'필터 결과가 없습니다':'저장된 명세서가 없습니다'}</p></div>`;
+  const cards=fil.length?fil.map(r=>`
+<div class="rec-row" data-id="${r.id}">
+<div style="flex:1;min-width:0;">
+<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:3px;">
+<span style="font-size:15px;font-weight:600;">${r.empName}</span>
+<span style="font-size:13px;color:var(--t2);">${r.year}년 ${r.month}월분</span>
+${r.minWage?`<span class="badge bw">감액</span>`:''}
+</div>
+<p style="font-size:12.5px;color:var(--t2);">기본급 ${fw(r.basePay)}원 &middot; 공제 ${fw(r.totalDed)}원</p>
+<p style="font-size:11px;color:var(--t3);margin-top:3px;">${(r.updatedAt||r.savedAt||'').slice(0,10)} 저장</p>
+</div>
+<div style="text-align:right;flex-shrink:0;margin-left:10px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+<p class="mono" style="font-size:16px;font-weight:600;color:var(--blue);">${fw(r.netPay)}원</p>
+<span style="color:var(--t3);">${I.right}</span>
+</div>
+</div>`).join(''):noData('');
+
+  app.innerHTML=`${nav('records')}<div>
+<div style="padding:15px 16px 10px;">
+<p style="font-size:16px;font-weight:600;margin-bottom:13px;">급여 내역 <span style="font-size:14px;font-weight:400;color:var(--t3);">전체 ${S.records.length}건</span></p>
+<div class="row3" style="margin-bottom:13px;">
+<div><label class="lbl">직원</label><select id="rfe">${eOpts}</select></div>
+<div><label class="lbl">연도</label><select id="rfy">${yOpts}</select></div>
+<div><label class="lbl">월</label><select id="rfm">${mOpts}</select></div>
+</div>
+${fil.length?`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px;">
+<div class="stat-c"><p style="font-size:11.5px;color:var(--t2);margin-bottom:5px;">${isFil?'필터':'전체'} 건수</p><p style="font-size:20px;font-weight:600;">${fil.length}건</p></div>
+<div class="stat-c"><p style="font-size:11.5px;color:var(--t2);margin-bottom:5px;">차인지급액 합계</p><p class="mono" style="font-size:16px;font-weight:600;color:var(--blue);">${fw(tNet)}원</p></div>
+<div class="stat-c"><p style="font-size:11.5px;color:var(--t2);margin-bottom:5px;">기본급 합계</p><p class="mono" style="font-size:16px;font-weight:600;">${fw(tBase)}원</p></div>
+<div class="stat-c"><p style="font-size:11.5px;color:var(--t2);margin-bottom:5px;">공제액 합계</p><p class="mono" style="font-size:16px;font-weight:600;color:var(--red);">${fw(tBase-tNet)}원</p></div>
+</div>`:''}
+</div>
+<div style="border-top:0.5px solid var(--bd);">${cards}</div>
+${S.records.length?`<div style="padding:16px;display:flex;flex-direction:column;gap:9px;">
+<button class="btn" id="bea" style="display:flex;align-items:center;justify-content:center;gap:8px;">${I.dl} 전체 CSV 내보내기 (${S.records.length}건)</button>
+${isFil&&fil.length&&fil.length<S.records.length?`<button class="btn-s" id="bef" style="display:flex;align-items:center;justify-content:center;gap:8px;">${I.filter} 필터 결과만 내보내기 (${fil.length}건)</button>`:''}
+</div>`:''}
+</div>`;
+
+  setNav();
+  const rfe=$('rfe'),rfy=$('rfy'),rfm=$('rfm');
+  if(rfe)rfe.onchange=e=>{S.fEmp=e.target.value;render();};
+  if(rfy)rfy.onchange=e=>{S.fYear=e.target.value;render();};
+  if(rfm)rfm.onchange=e=>{S.fMonth=e.target.value;render();};
+  const bea=$('bea');if(bea)bea.onclick=()=>exportCSV(S.records);
+  const bef=$('bef');if(bef)bef.onclick=()=>exportCSV(fil);
+  document.querySelectorAll('.rec-row').forEach(row=>{
+    row.onclick=()=>{S.viewRec=S.records.find(r=>r.id===+row.dataset.id);if(S.viewRec){S.screen='recordView';render();}};
+  });
+}
+
+/* ── RECORD VIEW ────────────────────────────── */
+function rRV(app){
+  const r=S.viewRec;if(!r){S.screen='records';render();return;}
+  const c=calcR(r);
+  const d={year:r.year,month:r.month,empName:r.empName,birthDate:r.birthDate||'',hireDate:r.hireDate||'',payDay:r.payDay||'5',companyName:r.companyName||'',companyAddr:r.companyAddr||'',ceoName:r.ceoName||'',issueYear:r.issueYear||r.year,issueMonth:r.issueMonth||r.month,issueDay:r.issueDay||1};
+  let armed=false;
+  app.innerHTML=`<div class="page">
+<div class="no-print" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+<button class="btn-ghost" id="rvb">${I.back} 내역으로</button>
+<span style="font-size:11.5px;color:var(--t3);">${(r.updatedAt||r.savedAt||'').slice(0,10)}</span>
+</div>
+${slipHTML(d,c,r.minWage)}
+<div class="no-print" style="margin-top:18px;">
+<p style="font-size:12px;color:var(--t3);text-align:center;margin-bottom:10px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;">명세서 전송</p>
+<div class="share-grid">
+<button class="share-btn" id="rvs-share"><span class="ic">📤</span>공유하기</button>
+<button class="share-btn" id="rvs-email"><span class="ic">✉️</span>이메일</button>
+<button class="share-btn" id="rvs-print"><span class="ic">🖨️</span>인쇄 · PDF</button>
+<button class="share-btn" id="rvs-copy"><span class="ic">📋</span>텍스트 복사</button>
+</div>
+</div>
+<button id="rvdel" class="no-print" style="width:100%;margin-top:13px;padding:14px;background:rgba(255,69,58,.08);border:0.5px solid rgba(255,69,58,.3);border-radius:var(--r);color:var(--red);font-size:15px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;">${I.trash} 이 기록 삭제</button>
+</div>`;
+
+  $('rvb').onclick=()=>{S.screen='records';render();};
+  $('rvs-share').onclick=()=>doShare(d,c,r.minWage);
+  $('rvs-email').onclick=()=>doEmail(d,c,r.minWage);
+  $('rvs-print').onclick=()=>window.print();
+  $('rvs-copy').onclick=()=>doCopy(d,c,r.minWage);
+  $('rvdel').onclick=function(){
+    if(!armed){
+      this.textContent='⚠ 한 번 더 탭하면 삭제됩니다';
+      this.style.background='rgba(255,69,58,.18)';
+      armed=true;
+      setTimeout(()=>{if(armed){armed=false;this.innerHTML=I.trash+' 이 기록 삭제';this.style.background='rgba(255,69,58,.08)';}},3000);
+    }else{
+      S.records=S.records.filter(x=>x.id!==r.id);saveRecs();S.screen='records';render();
+    }
+  };
+}
+
+/* ── EMPLOYEES ──────────────────────────────── */
+function rEmps(app){
+  const list=S.employees.length?S.employees.map(e=>`
+<div class="emp-row"><div class="emp-av">${e.name.slice(-1)}</div>
+<div style="margin-left:13px;flex:1;min-width:0;">
+<p style="font-size:15px;font-weight:600;">${e.name}</p>
+<p style="font-size:12.5px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${e.phone||'연락처 없음'} &middot; 입사 ${e.hireDate||'미입력'}</p>
+</div>
+<button data-id="${e.id}" class="ebtn" style="margin-left:8px;padding:8px 14px;background:var(--bg3);border:0.5px solid var(--bd2);border-radius:var(--r);color:var(--t2);font-size:13px;cursor:pointer;font-family:inherit;flex-shrink:0;">수정</button>
+</div>`).join(''):`<div style="padding:55px 16px;text-align:center;color:var(--t3);font-size:40px;">👥<p style="margin-top:16px;font-size:15px;color:var(--t2);">등록된 직원이 없습니다</p></div>`;
+  app.innerHTML=`${nav('employees')}<div>
+<div style="padding:15px 16px;"><p style="font-size:16px;font-weight:600;">직원 목록 <span style="font-size:14px;font-weight:400;color:var(--t3);">${S.employees.length}명</span></p></div>
+<div style="border-top:0.5px solid var(--bd);">${list}</div>
+<div style="padding:16px;"><button class="btn" id="badd" style="display:flex;align-items:center;justify-content:center;gap:8px;">${I.plus} 직원 추가</button></div>
+</div>`;
+  setNav();
+  $('badd').onclick=()=>{S.editId=null;S.confirmDel=false;S.ef={id:null,name:'',birthDate:'',phone:'',hireDate:''};S.screen='empForm';render();};
+  document.querySelectorAll('.ebtn').forEach(b=>{b.onclick=()=>{const emp=S.employees.find(e=>e.id===+b.dataset.id);if(emp){S.editId=emp.id;S.confirmDel=false;S.ef={...emp};S.screen='empForm';render();}};});
+}
+
+/* ── EMP FORM ───────────────────────────────── */
+function rEF(app){
+  const isEdit=S.editId!==null,f=S.ef;
+  app.innerHTML=`<div class="page">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:22px;">
+<button class="btn-ghost" id="efb">${I.back}</button>
+<h2 style="font-size:18px;font-weight:600;">${isEdit?'직원 정보 수정':'새 직원 추가'}</h2>
+</div>
+<div class="field"><label class="lbl">성명 <span style="color:var(--red);">*</span></label><input type="text" id="efn" value="${f.name}" placeholder="홍 길 동" autocomplete="name"></div>
+<div class="field"><label class="lbl">생년월일</label><input type="text" id="efbd" value="${f.birthDate}" placeholder="870226-2"></div>
+<div class="field"><label class="lbl">연락처</label><input type="tel" id="efph" value="${f.phone||''}" placeholder="010-0000-0000" autocomplete="tel"></div>
+<div class="field"><label class="lbl">입사일</label><input type="text" id="efhd" value="${f.hireDate}" placeholder="2026.03.09"></div>
+<button class="btn" id="efsv" style="margin-top:22px;">${isEdit?'저장하기':'추가하기'}</button>
+${isEdit?S.confirmDel?`<div class="del-z">
+<p style="font-size:14px;color:var(--red);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px;">${I.warn.replace('currentColor','var(--red)')} ${f.name}을(를) 삭제할까요?</p>
+<div class="row2" style="gap:8px;">
+<button id="efdy" style="padding:14px;background:rgba(255,69,58,.15);color:var(--red);border:0.5px solid rgba(255,69,58,.3);border-radius:var(--r);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">예, 삭제합니다</button>
+<button id="efdn" style="padding:14px;background:var(--bg3);color:var(--t2);border:0.5px solid var(--bd2);border-radius:var(--r);font-size:14px;cursor:pointer;font-family:inherit;">취소</button>
+</div></div>`:`<button class="btn-s" id="efdel" style="margin-top:10px;border-color:rgba(255,69,58,.3);color:var(--red);">${I.trash} 직원 삭제</button>`:''}
+</div>`;
+  // text inputs: state only (no render)
+  [['efn','name'],['efbd','birthDate'],['efph','phone'],['efhd','hireDate']].forEach(([id,k])=>{const el=$(id);if(el)el.addEventListener('input',e=>{S.ef[k]=e.target.value;});});
+  $('efb').onclick=()=>{S.screen='employees';render();};
+  $('efsv').onclick=()=>{
+    // sync all ef fields
+    [['efn','name'],['efbd','birthDate'],['efph','phone'],['efhd','hireDate']].forEach(([id,k])=>{const el=$(id);if(el)S.ef[k]=el.value;});
+    if(!S.ef.name.trim()){const n=$('efn');if(n){n.style.borderColor='var(--red)';n.focus();}return;}
+    if(isEdit){S.employees=S.employees.map(e=>e.id===S.editId?{...e,...S.ef,id:S.editId}:e);}
+    else{S.employees.push({...S.ef,id:EID++});}
+    saveEmps();S.screen='employees';render();
+  };
+  if(isEdit){
+    if(S.confirmDel){
+      $('efdy').onclick=()=>{S.employees=S.employees.filter(e=>e.id!==S.editId);if(S.selEmpId==S.editId)S.selEmpId='';saveEmps();S.screen='employees';render();};
+      $('efdn').onclick=()=>{S.confirmDel=false;render();};
+    }else{
+      $('efdel').onclick=()=>{S.confirmDel=true;render();};
+    }
+  }
+}
+
+/* ── INIT ───────────────────────────────────── */
+initData();
+</script>
+</body>
+</html>
